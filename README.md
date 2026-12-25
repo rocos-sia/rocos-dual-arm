@@ -4,6 +4,10 @@
 
 [整机架构](docs/dual_arm_system_architecture.md) · [节点构建与运行](nodes/README.md) · [SDK 安装](sdk/README.md) · [换手与联网](config/README.md) · [仿真验证](docs/robot_control_validation.md)
 
+**架构图索引**　[控制链路](#控制链路) · [调度时序](#动作调度与设备周期) · [整机任务状态机](#整机任务状态机) · [设备节点状态机](#设备节点状态机) · [未来交接方案](docs/figures/mode-handover-proposal.svg)
+
+当前开发分支为 `dev`。首次运行可直接跳到[双手仿真快速开始](#双手仿真快速开始)。
+
 > **运行边界**　当前 Coordinator 和双臂控制入口仅用于隔离仿真。下方快速开始使用两只模拟手，无需接通 CAN 或机械臂。独立手节点有 SocketCAN 后端，实机验收范围和限制见[设备节点说明](nodes/README.md)。
 
 ## 控制链路
@@ -30,7 +34,28 @@
 
 `tick_ms` 控制状态发布和周期检查。单点无需等待下一个状态周期。受理回执只说明请求进入计划，`finish()` 会核对末帧和所选设备的停止确认。机械部件是否到位需要查看实际反馈。
 
-## 快速开始：双手仿真
+## 整机任务状态机
+
+![Coordinator 从申请控制权、就绪、执行到排空计划、联停及故障锁定的状态流转](docs/figures/coordinator-states.svg)
+
+[Coordinator](nodes/coordinator/main.cpp) 管理整组任务。`finish()` 会封闭输入并等待剩余计划和末帧确认。`abort()`、断流或反馈异常会取消待发动作并请求联停。`STOPPED` 表示停止流程已确认，正常完成还要检查 `normal` 和 `normal_mask`。详见 [Robot v2](protocols/robot/README.md)。
+
+## 设备节点状态机
+
+![设备从空闲申请授权，停止确认后经 RELEASE 或租约到期回到空闲，无法确认停止时进入故障](docs/figures/device-states.svg)
+
+[设备节点](nodes/common/runtime.cpp) 只管理自身资源。设备进入 `STOPPED` 后还要释放控制权才回到 `IDLE`，此时协调器可以保留上一任务的 `STOPPED` 结果。若有设备未确认停止或释放，整机进入 `FAULT`，应先检查 `reason` 和 `stopped_mask`。详见 [Device v2](protocols/device/README.md)。
+
+<details>
+<summary>未来可选方案：同一任务内切换遥操作、模型与技能（尚未实现）</summary>
+
+![未来方案，尚未实现。由 ModeManager 协调同一任务内的动作来源，超时或断流时受控停止](docs/figures/mode-handover-proposal.svg)
+
+当前按任务选择动作来源。只有需要保留同一底层会话时，才考虑增加 `ModeManager`。详见[交接条件和故障处理](docs/dual_arm_system_architecture.md#未来可选功能)。
+
+</details>
+
+## 双手仿真快速开始
 
 以下命令从仓库根目录执行，验证环境为 Ubuntu 22.04 x86_64、GCC 11、C++17、CMake 3.22 以上、Ninja、JDK 17 和 Python 3.10。双手仿真无需安装 v4、dualarm 或 MuJoCo。
 

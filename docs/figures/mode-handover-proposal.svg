@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="472" viewBox="0 0 1120 472" role="img" aria-labelledby="title desc">
+  <title id="title">未来方案：同一任务中的控制来源交接（尚未实现）</title>
+  <desc id="desc">三个来源只能选一个。拟议的 ModeManager 在收到明确请求后隔离旧来源，检查新目标连续性，再经同一个 RobotClient 继续执行。超时或断流时受控停止。</desc>
+  <defs>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#18354f;font-size:19px;text-anchor:middle}
+      .title {font-size:30px;font-weight:700;text-anchor:start}
+      .name {font-size:23px;font-weight:700}
+      .note {font-size:18px;fill:#476079}
+      .source {fill:#fff;stroke:#b8ccde;stroke-width:1.6}
+      .opt {fill:#875016;font-weight:700}
+      .flow {stroke:#526f86;stroke-width:2.6;fill:none;stroke-linejoin:round;marker-end:url(#arr)}
+    </style>
+    <marker id="arr" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#526f86"/></marker>
+  </defs>
+  <rect width="1120" height="472" rx="20" fill="#f6f9fc"/>
+  <text class="title" x="36" y="51">同一任务内的控制来源交接</text>
+  <rect x="838" y="18" width="246" height="46" rx="12" fill="#ffebcc"/>
+  <text x="961" y="48" class="opt">未来可选 · 尚未实现</text>
+  <rect class="source" x="36" y="91" width="318" height="66" rx="12"/>
+  <rect class="source" x="401" y="91" width="318" height="66" rx="12"/>
+  <rect class="source" x="766" y="91" width="318" height="66" rx="12"/>
+  <text class="name" x="195" y="132">遥操作</text>
+  <text class="name" x="560" y="132">模型推理</text>
+  <text class="name" x="925" y="132">技能执行</text>
+  <path class="flow" d="M195 157v46"/><path class="flow" d="M560 157v46"/><path class="flow" d="M925 157v46"/>
+  <rect x="36" y="205" width="1048" height="107" rx="12" fill="#fff6e7" stroke="#cd8b3e" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="560" y="245" class="name opt">ModeManager · 同一时刻只选一个动作来源</text>
+  <text x="560" y="285">明确请求交接　→　隔离旧来源并清除待发计划　→　对齐双臂与双手目标　→　授权新来源</text>
+  <path d="M334 312v55" class="flow"/><path d="M871 312v55" class="flow"/>
+  <text x="233" y="346" class="note">交接检查通过</text><text x="987" y="346" class="note">超时或断流</text>
+  <rect x="36" y="369" width="596" height="79" rx="12" fill="#e5efff"/>
+  <text x="334" y="401" class="name">RobotClient → Coordinator</text>
+  <text x="334" y="432" class="note">保持同一会话，设备控制权仍由 Coordinator 管理</text>
+  <rect x="658" y="369" width="426" height="79" rx="12" fill="#ffe8e7"/>
+  <text x="871" y="401" class="name">受控停止</text>
+  <text x="871" y="432" class="note">禁止自动交给其他来源</text>
+</svg>

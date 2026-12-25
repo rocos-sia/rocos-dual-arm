@@ -11,6 +11,18 @@
 - 独立模式直接向设备申请控制权。两种模式共用[设备运行时](../nodes/common/runtime.cpp)。设备节点执行最后的写权限校验，未选资源仍可独立使用。只读观察无需控制权。
 - 单臂 v4 负责 StreamingServo 与 Ruckig。dualarm 组合两个单臂实例。两臂同时选择时走 `arms/pair`，单侧走对应独立路由。手节点按模型和通道布局转换，慢设备可跳过中间目标。跨设备写入没有原子提交保证。
 
+## 整机任务状态机
+
+![Coordinator 从申请控制权、就绪、执行到排空计划、联停及故障锁定的状态流转](figures/coordinator-states.svg)
+
+[Coordinator](../nodes/coordinator/main.cpp) 管理整组任务。`finish()` 会封闭输入并等待剩余计划和末帧确认。`abort()`、断流或反馈异常会取消待发动作并请求联停。`STOPPED` 表示停止流程已确认，正常完成还要检查 `normal` 和 `normal_mask`。详见 [Robot v2](../protocols/robot/README.md)。
+
+## 设备节点状态机
+
+![设备从空闲申请授权，停止确认后经 RELEASE 或租约到期回到空闲，无法确认停止时进入故障](figures/device-states.svg)
+
+[设备节点](../nodes/common/runtime.cpp) 只管理自身资源。设备进入 `STOPPED` 后还要释放控制权才回到 `IDLE`，此时协调器可以保留上一任务的 `STOPPED` 结果。若有设备未确认停止或释放，整机进入 `FAULT`，应先检查 `reason` 和 `stopped_mask`。详见 [Device v2](../protocols/device/README.md)。
+
 ## 时间和状态
 
 ![时序示例，单点到达即唤醒，片段按时下发，双臂、双手和状态发布各按自己的周期运行](figures/action-timing.svg)
@@ -30,6 +42,8 @@
 见[新版验证](robot_control_validation.md)、[历史设备测试](device_nodes_validation.md)和[历史双手测试](hand_nodes_validation.md)。实机双手并发控制、硬实时、碰撞与抓持保护仍需专门验收。遥操作映射、模型执行和整机 LeRobot 采集留在上层。旧版设计见[历史目录](archive/README.md)。
 
 ## 未来可选功能
+
+![未来方案，尚未实现。由 ModeManager 协调同一任务内的动作来源，超时或断流时受控停止](figures/mode-handover-proposal.svg)
 
 **遥操作、模型推理与技能执行之间的无缝交接暂不开发。** 当前场景可以按任务选择动作来源。以遥操作结束后执行技能为例，遥操作客户端调用 `finish()`，确认任务正常结束、所选设备已释放，再由技能客户端调用 `acquire()`，根据新会话的 READY 参考姿态初始化目标。停止未确认时先排查设备，禁止自动接管。
 

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="648" viewBox="0 0 1120 648" role="img" aria-labelledby="title desc">
+  <title id="title">设备节点状态机</title>
+  <desc id="desc">每个设备节点独立执行授权和停止。正常结束或中止均需确认设备停止，释放后才可再次授权。</desc>
+  <defs>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#18354f;font-size:18px}
+      .heading {font-size:31px;font-weight:700}
+      .name {font-weight:700;font-size:23px}
+      .body {fill:#365570}
+      .path {fill:#175bb3;font-size:17px;font-weight:600}
+      .muted {fill:#526f86;font-size:17px}
+      .hint {font-size:18px;fill:#9b4c09;font-weight:700}
+      .active {fill:#e5efff;stroke:#a6c7ef;stroke-width:1.5}
+      .activeText {fill:#175bb3}
+      .idle {fill:#fff;stroke:#bfcedc;stroke-width:1.5}
+      .halt {fill:#fff1dc;stroke:#edc995;stroke-width:1.5}
+      .haltText {fill:#934810}
+      .ok {fill:#def4ed;stroke:#96d3c4;stroke-width:1.5}
+      .okText {fill:#006b5d}
+      .fault {fill:#ffe8e7;stroke:#edb6b5;stroke-width:1.5}
+      .faultText {fill:#ac3430}
+      .flow,.danger,.repeat {fill:none;stroke-width:2.8;stroke-linejoin:round;marker-end:url(#down)}
+      .flow {stroke:#2868ba}
+      .danger {stroke:#bd6120;stroke-dasharray:7 5;marker-end:url(#stop)}
+      .repeat {stroke:#098371;marker-end:url(#back)}
+    </style>
+    <marker id="down" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#2868ba"/></marker>
+    <marker id="stop" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#bd6120"/></marker>
+    <marker id="back" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#098371"/></marker>
+  </defs>
+  <rect width="1120" height="648" fill="#f6f9fc" rx="20"/>
+  <text x="36" y="52" class="heading" text-anchor="start">设备节点状态机</text>
+  <text x="1084" y="48" class="body" text-anchor="end">Device v2   /   每个设备资源独立授权</text>
+  <path d="M36 74H1084" stroke="#c7d5e1"/>
+  <g transform="translate(36 117)">
+    <rect width="166" height="88" rx="12" class="idle"/>
+    <text x="83" y="36" class="name idleText" text-anchor="middle">IDLE</text>
+    <text x="83" y="67" class="body" text-anchor="middle">等待申请</text>
+  </g>
+  <g transform="translate(300 117)">
+    <rect width="208" height="88" rx="12" class="active"/>
+    <text x="104" y="36" class="name activeText" text-anchor="middle">STARTING</text>
+    <text x="104" y="67" class="body" text-anchor="middle">启动设备后端</text>
+  </g>
+  <g transform="translate(607 117)">
+    <rect width="180" height="88" rx="12" class="active"/>
+    <text x="90" y="36" class="name activeText" text-anchor="middle">READY</text>
+    <text x="90" y="67" class="body" text-anchor="middle">等待首帧</text>
+  </g>
+  <g transform="translate(884 117)">
+    <rect width="200" height="88" rx="12" class="active"/>
+    <text x="100" y="36" class="name activeText" text-anchor="middle">RUNNING</text>
+    <text x="100" y="67" class="body" text-anchor="middle">执行设备目标</text>
+  </g>
+  <path d="M202 161h96" class="flow"/><text x="250" y="146" class="path" text-anchor="middle">ACQUIRE</text>
+  <path d="M508 161h97" class="flow"/><text x="557" y="146" class="path" text-anchor="middle">后端就绪</text>
+  <path d="M787 161h95" class="flow"/><text x="835" y="146" class="path" text-anchor="middle">写入目标</text>
+   <path d="M984 205V344H715" class="flow"/>
+  <text x="850" y="298" class="path" text-anchor="middle">FINISH</text><text x="850" y="327" class="body" text-anchor="middle">末帧已提交且目标有效</text>
+  <g transform="translate(449 299)">
+    <rect width="264" height="88" rx="12" class="halt"/>
+    <text x="132" y="36" class="name haltText" text-anchor="middle">STOPPING</text>
+    <text x="132" y="67" class="body" text-anchor="middle">等待后端停止确认</text>
+  </g>
+  <path d="M391 343H447" class="danger"/>
+  <g>
+    <text x="255" y="301" class="hint" text-anchor="middle">启动或执行期间</text>
+    <text x="255" y="334" class="body" text-anchor="middle">启动失败、ABORT、租约过期</text>
+    <text x="255" y="363" class="body" text-anchor="middle">目标超时、反馈或写入异常</text>
+  </g>
+  <path d="M581 387V426H252V484" class="repeat"/>
+  <path d="M581 426H898V484" class="danger"/>
+  <circle cx="581" cy="426" r="4" fill="#526f86"/>
+  <text x="408" y="458" class="okText" text-anchor="middle">后端确认停止</text>
+  <text x="750" y="458" class="faultText" text-anchor="middle">无法确认停止</text>
+  <g transform="translate(102 486)">
+    <rect width="300" height="88" rx="12" class="ok"/>
+    <text x="150" y="36" class="name okText" text-anchor="middle">STOPPED</text>
+    <text x="150" y="67" class="body" text-anchor="middle">已停止，等待释放控制权</text>
+  </g>
+  <g transform="translate(748 486)">
+    <rect width="300" height="88" rx="12" class="fault"/>
+    <text x="150" y="36" class="name faultText" text-anchor="middle">FAULT</text>
+    <text x="150" y="67" class="body" text-anchor="middle">资源锁定，排查后重启</text>
+  </g>
+   <path d="M102 530H66V207" class="repeat"/>
+  <text x="81" y="237" class="okText" text-anchor="start">RELEASE 或租约到期</text>
+  <rect x="36" y="594" width="1048" height="39" rx="7" fill="#e8eef5"/>
+  <text x="560" y="620" class="body" text-anchor="middle">只读节点拒绝控制申请。手节点空闲采样失败可从 IDLE 直接进入 FAULT。</text>
+</svg>
