@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="836" viewBox="0 0 1000 836" role="img" aria-labelledby="title desc">
+  <title id="title">从控制来源到双臂双手</title>
+  <desc id="desc">当前每个任务选择遥操作、模型推理或技能执行之一，直接调用 RobotClient。虚线的 ModeManager 是未来可选的交接方案。Coordinator 管理设备控制权，内部 ActionScheduler 调度动作，经过设备节点分别到达双臂 StreamingServo、左手 L20 和右手 RH56E2。</desc>
+  <defs>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#88c9ff;font-size:23px;font-weight:700}
+      .node {fill:#102a40;stroke:#294760;stroke-width:1.6}
+      .edge,.future {fill:none;stroke:#a2afba;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+      .future {stroke:#f2bc77;stroke-dasharray:7 7}
+      .sub {fill:#b7d3e9;font-size:19px;font-weight:400}
+      .note {fill:#c1cbd4;font-size:18px;font-weight:400}
+      .planned {fill:#f5c68a}
+      .current {fill:#a0d3ff;font-size:20px;font-weight:600}
+    </style>
+    <marker id="arrow" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="6" markerWidth="12" markerHeight="12">
+      <path d="M2 1L10 6L2 11" fill="none" stroke="#a2afba" stroke-width="2" stroke-linejoin="round"/>
+    </marker>
+    <marker id="optional" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="6" markerWidth="12" markerHeight="12">
+      <path d="M2 1L10 6L2 11" fill="none" stroke="#f2bc77" stroke-width="2" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="836" rx="20" fill="#191b1e"/>
+
+  <!-- A task uses exactly one source. -->
+  <rect class="node" x="44" y="34" width="264" height="78" rx="20"/>
+  <rect class="node" x="368" y="34" width="264" height="78" rx="20"/>
+  <rect class="node" x="692" y="34" width="264" height="78" rx="20"/>
+  <text x="176" y="81">遥操作 Teleop</text>
+  <text x="500" y="81">模型推理 Policy</text>
+  <text x="824" y="81">技能执行 Skill</text>
+  <path class="edge" d="M176 112V151H812Q824 151 824 139V112M500 112V151"/>
+  <circle cx="500" cy="151" r="4" fill="#a2afba"/>
+
+  <!-- The solid path bypasses the proposed handover layer. -->
+  <path class="edge" d="M500 151H162Q150 151 150 163V374Q150 386 162 386H329" marker-end="url(#arrow)"/>
+  <text class="current" x="169" y="254" style="text-anchor:start">当前直接调用</text>
+  <text class="note" x="169" y="283" style="text-anchor:start">每次选一个来源</text>
+  <path class="future" d="M500 155V199" marker-end="url(#optional)"/>
+  <rect x="334" y="204" width="332" height="90" rx="20" fill="#2b2722" stroke="#e6b575" stroke-width="1.8" stroke-dasharray="7 6"/>
+  <text x="500" y="241" class="planned">ModeManager</text>
+  <text x="500" y="272" class="sub planned">控制来源交接 · 规划中</text>
+  <path class="future" d="M500 294V336" marker-end="url(#optional)"/>
+
+  <rect class="node" x="334" y="341" width="332" height="90" rx="20"/>
+  <text x="500" y="378">RobotClient</text>
+  <text class="sub" x="500" y="409">申请整机控制权，发送动作</text>
+  <path class="edge" d="M500 431V473" marker-end="url(#arrow)"/>
+  <rect class="node" x="334" y="478" width="332" height="90" rx="20"/>
+  <text x="500" y="515">Coordinator</text>
+  <text class="sub" x="500" y="546">管理设备控制权与故障联停</text>
+  <path class="edge" d="M500 568V610" marker-end="url(#arrow)"/>
+  <rect class="node" x="334" y="615" width="332" height="72" rx="20"/>
+  <text x="500" y="659">ActionScheduler</text>
+
+  <!-- Device v2 and the individual device adapters are condensed here. -->
+  <path class="edge" d="M424 687V702Q424 713 413 713H192Q180 713 180 725V739" marker-end="url(#arrow)"/>
+  <path class="edge" d="M500 687V739" marker-end="url(#arrow)"/>
+  <path class="edge" d="M576 687V702Q576 713 587 713H808Q820 713 820 725V739" marker-end="url(#arrow)"/>
+  <rect class="node" x="28" y="744" width="304" height="66" rx="19"/>
+  <rect class="node" x="368" y="744" width="264" height="66" rx="19"/>
+  <rect class="node" x="688" y="744" width="264" height="66" rx="19"/>
+  <text x="180" y="785">双臂 StreamingServo</text>
+  <text x="500" y="785">左手 L20</text>
+  <text x="820" y="785">右手 RH56E2</text>
+</svg>
