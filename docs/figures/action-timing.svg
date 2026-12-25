@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="704" viewBox="0 0 1120 704" role="img" aria-labelledby="title desc">
+  <title id="title">动作如何调度，设备何时执行</title>
+  <desc id="desc">示例时间轴为 0 至 120 毫秒。三个单点在 5、13、43 毫秒唤醒调度，片段在 65、90、115 毫秒依次到期。左、右手独立地每 20 毫秒取最新目标。100 Hz 的整机状态发布没有限制动作的到期时间。</desc>
+  <defs>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#132e48;font-size:20px}
+      .heading {font-size:31px;font-weight:700}
+      .name {font-size:22px;font-weight:700}
+      .small {font-size:18px;fill:#456079}
+      .axis {font-size:17px;fill:#456079;text-anchor:middle}
+      .num {font-size:18px;font-weight:700;fill:white;text-anchor:middle}
+      .blue {fill:#175bb3;font-weight:700}
+      .green {fill:#007467;font-weight:700}
+      .rule {stroke:#bfd0df;stroke-width:2}
+      .point {stroke:#2466c2;stroke-width:2.6;fill:none;marker-end:url(#down)}
+      .chunk {stroke:#008777;stroke-width:2.6;fill:none;marker-end:url(#scheduled)}
+    </style>
+    <marker id="down" orient="auto" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse"><path fill="#2466c2" d="M0 0L10 5L0 10Z"/></marker>
+    <marker id="scheduled" orient="auto" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse"><path fill="#008777" d="M0 0L10 5L0 10Z"/></marker>
+    <pattern id="grid" patternUnits="userSpaceOnUse" x="250" width="68" height="10">
+      <path d="M1 0v10" stroke="#d3dfeb" stroke-width="1.5" />
+    </pattern>
+    <pattern id="servo" patternUnits="userSpaceOnUse" x="249" width="6.8" height="30" y="368">
+      <path d="M1 1v26" stroke="#587e9e" stroke-width="2.3"/>
+    </pattern>
+    <g id="one"><circle r="17" fill="#2466c2"/><text class="num" y="6">1</text></g>
+    <g id="two"><circle r="17" fill="#2466c2"/><text class="num" y="6">2</text></g>
+    <g id="three"><circle r="17" fill="#2466c2"/><text class="num" y="6">3</text></g>
+    <g id="a"><rect x="-17" y="-17" width="34" height="34" rx="6" fill="#008777"/><text class="num" y="6">A</text></g>
+    <g id="b"><rect x="-17" y="-17" width="34" height="34" rx="6" fill="#008777"/><text class="num" y="6">B</text></g>
+    <g id="c"><rect x="-17" y="-17" width="34" height="34" rx="6" fill="#008777"/><text class="num" y="6">C</text></g>
+    <g id="state"><path d="M0-9 9 0 0 9-9 0Z" fill="#425f7c"/></g>
+  </defs>
+  <rect width="1120" height="704" rx="20" fill="#f6f9fc"/>
+  <text x="36" y="51" class="heading">动作调度与设备周期</text>
+  <circle cx="629" cy="42" r="9" fill="#2466c2"/><text x="648" y="49" class="small">单点目标</text>
+  <rect x="760" y="33" width="18" height="18" rx="4" fill="#008777"/><text x="789" y="49" class="small">片段中的一行</text>
+  <use href="#state" x="955" y="42"/><text x="975" y="49" class="small">状态快照</text>
+  <rect x="23" y="79" width="1074" height="522" rx="14" fill="#fff" stroke="#d6e2ec"/>
+  <rect x="249" y="130" width="819" height="449" fill="url(#grid)"/>
+  <text x="44" y="113" class="small">示例时间 / ms</text>
+  <g class="axis">
+    <text class="axis" x="250" y="113">0</text><text class="axis" x="318" y="113">10</text>
+    <text class="axis" x="386" y="113">20</text><text class="axis" x="454" y="113">30</text>
+    <text class="axis" x="522" y="113">40</text><text class="axis" x="590" y="113">50</text>
+    <text class="axis" x="658" y="113">60</text><text class="axis" x="726" y="113">70</text>
+    <text class="axis" x="794" y="113">80</text><text class="axis" x="862" y="113">90</text>
+    <text class="axis" x="930" y="113">100</text><text class="axis" x="998" y="113">110</text>
+    <text class="axis" x="1066" y="113">120</text>
+  </g>
+  <path d="M44 130H1066" stroke="#c8d6e4" stroke-width="1.5"/>
+  <text x="44" y="174" class="name">上层输入</text><text x="44" y="201" class="small">到达间隔可变</text>
+  <text x="44" y="277" class="name">动作下发</text><text x="44" y="304" class="small">ActionScheduler</text>
+  <text x="44" y="376" class="name">双臂伺服</text><text x="44" y="403" class="small">名义 1 kHz</text>
+  <text x="44" y="466" class="name">双手取目标</text><text x="44" y="493" class="small">各 50 Hz</text>
+  <text x="44" y="552" class="name">整机状态发布</text><text x="44" y="579" class="small">默认 100 Hz</text>
+  <path class="rule" d="M250 181H1066M250 283H1066M250 382H1066M250 472H1066M250 559H1066"/>
+  <!-- The example uses x = 250 + time_ms * 6.8. -->
+  <use href="#one" x="284" y="181"/><use href="#two" x="338.4" y="181"/><use href="#three" x="542.4" y="181"/>
+  <path d="M284 199V263" class="point"/><path d="M338.4 199V263" class="point"/><path d="M542.4 199V263" class="point"/>
+  <text x="367" y="236" class="blue">受理即唤醒</text>
+  <use href="#one" x="284" y="283"/><use href="#two" x="338.4" y="283"/><use href="#three" x="542.4" y="283"/>
+  <circle cx="610.4" cy="181" r="7" fill="#008777"/>
+  <rect x="627" y="151" width="418" height="55" rx="10" fill="#e0f4ef"/>
+  <text x="836" y="186" text-anchor="middle" class="green">收到片段 A、B、C，行间隔 25 ms</text>
+  <path d="M610.4 181V229H1032V263" class="chunk"/>
+  <path d="M692 229V263" class="chunk"/><path d="M862 229V263" class="chunk"/>
+  <use href="#a" x="692" y="283"/><use href="#b" x="862" y="283"/><use href="#c" x="1032" y="283"/>
+  <g class="axis">
+    <text class="axis" x="284" y="326">5</text><text class="axis" x="338.4" y="326">13</text>
+    <text class="axis" x="542.4" y="326">43</text><text class="axis" x="692" y="326">65</text>
+    <text class="axis" x="862" y="326">90</text><text class="axis" x="1032" y="326">115</text>
+  </g>
+  <rect x="249" y="368" width="820" height="30" fill="url(#servo)"/>
+  <text x="658" y="426" class="small" text-anchor="middle">两臂各自通过 StreamingServo 和 Ruckig 生成连续参考位置</text>
+  <use href="#two" x="386" y="472"/><circle cx="522" cy="472" r="7" fill="#fff" stroke="#7490a8" stroke-width="2"/>
+  <text x="522" y="511" class="axis">无新目标</text>
+  <use href="#three" x="658" y="472"/><use href="#a" x="794" y="472"/><use href="#b" x="930" y="472"/><use href="#c" x="1066" y="472"/>
+  <g>
+    <use href="#state" x="250" y="559"/><use href="#state" x="318" y="559"/><use href="#state" x="386" y="559"/>
+    <use href="#state" x="454" y="559"/><use href="#state" x="522" y="559"/><use href="#state" x="590" y="559"/>
+    <use href="#state" x="658" y="559"/><use href="#state" x="726" y="559"/><use href="#state" x="794" y="559"/>
+    <use href="#state" x="862" y="559"/><use href="#state" x="930" y="559"/><use href="#state" x="998" y="559"/>
+    <use href="#state" x="1066" y="559"/>
+  </g>
+  <text x="36" y="645" class="blue">读图示例</text>
+  <text x="149" y="645">5 ms 和 13 ms 的单点都触发下发。手节点在 20 ms 只取最新的目标 2。</text>
+  <text x="149" y="678" class="small">图中省略传输与计算耗时。两只手的时钟相位可不同，状态发布周期不限制动作频率。</text>
+</svg>

@@ -8,24 +8,15 @@
 
 ## 控制链路
 
-```text
-遥操作 / 模型 / 技能
-        │
-   RobotClient ── Robot v2 ── Coordinator + ActionScheduler
-                                      │
-独立设备客户端 ──────────────── Device v2（Fast DDS）
-                        ┌─────────────┼─────────────┐
-                     双臂节点        左手节点        右手节点
-                        │          L20 V10        RH56E2
-               rocosDualArmMain
-                  ┌─────┴─────┐
-                左臂 v4      右臂 v4
-             StreamingServo + Ruckig
-```
+![整机与独立控制两条路径，共用双臂和双手设备节点，虚线表示状态返回](docs/figures/control-architecture.svg)
 
 - **整机模式**由 Coordinator 向所选设备申请控制权，统一校验目标并处理断流和故障。双臂使用一次 `sendPair` 下发，共享动作序号和目标时间戳。
 - **独立模式**由设备 SDK 直接申请控制权。两种模式共用设备侧的独占写入检查。读者无需申请控制权，空闲和正常停止后仍可读状态。
 - **底层分工**由 `rocos-app` 的 `v4` 分支提供单臂库，`dualarm` 分支组合两个单臂。本仓库通过安装后的 SDK 调用双臂应用，负责设备接入、整机调度和上层接口。
+
+## 动作调度与设备周期
+
+![时序示例，单点到达即唤醒，片段按时下发，双臂、双手和状态发布各按自己的周期运行](docs/figures/action-timing.svg)
 
 | 环节 | 默认行为 |
 |---|---|

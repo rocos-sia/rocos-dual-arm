@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="890" viewBox="0 0 1120 890" role="img" aria-labelledby="title desc">
+  <title id="title">双臂双手控制架构</title>
+  <desc id="desc">整机应用通过 RobotClient 和 Coordinator 控制设备，独立客户端直接向同一批设备节点请求授权。双臂节点调用 dualarm 组合的两套单臂 v4。两只手独立加载配置。实线下发，虚线返回状态。</desc>
+  <defs>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#132e48;font-size:20px}
+      .heading {font-size:32px;font-weight:700}
+      .name {font-size:24px;font-weight:700}
+      .small {font-size:18px;fill:#456079}
+      .blue {fill:#175bb3;font-weight:700}
+      .green {fill:#007467;font-weight:700}
+      .muted {fill:#476079}
+      .white {fill:#fff}
+      .panel {fill:#fff;stroke:#c7d5e1;stroke-width:1.6}
+      .flow,.direct,.shared,.back {fill:none;stroke-width:3;stroke-linejoin:round}
+      .flow {stroke:#2466c2;marker-end:url(#blueArrow)}
+      .direct {stroke:#008777;marker-end:url(#greenArrow)}
+      .shared {stroke:#294e70;marker-end:url(#arrow)}
+      .back {stroke:#627e96;stroke-width:2.5;stroke-dasharray:6 5;marker-end:url(#return)}
+      .icon {fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+    </style>
+    <marker id="blueArrow" orient="auto" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse"><path fill="#2466c2" d="M0 0L10 5L0 10Z"/></marker>
+    <marker id="greenArrow" orient="auto" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse"><path fill="#008777" d="M0 0L10 5L0 10Z"/></marker>
+    <marker id="arrow" orient="auto" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse"><path fill="#294e70" d="M0 0L10 5L0 10Z"/></marker>
+    <marker id="return" orient="auto" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse"><path fill="#627e96" d="M0 0L10 5L0 10Z"/></marker>
+    <g id="hand" class="icon">
+      <path d="M10 23V7a3 3 0 0 1 6 0v12V3a3 3 0 0 1 6 0v16V6a3 3 0 0 1 6 0v15V10a3 3 0 0 1 6 0v17q0 8-6 13H14L2 25q-3-6 3-6Z"/>
+      <path d="M14 40v4h14v-4"/>
+    </g>
+  </defs>
+  <rect width="1120" height="890" rx="20" fill="#f6f9fc"/>
+  <text x="36" y="53" class="heading">双臂双手控制架构</text>
+  <g class="small">
+    <path d="M547 44h41" class="flow"/><text x="599" y="51" class="small">整机控制</text>
+    <path d="M724 44h41" class="direct"/><text x="776" y="51" class="small">独立控制</text>
+    <path d="M901 44h41" class="back"/><text x="953" y="51" class="small">状态返回</text>
+  </g>
+  <!-- Two entry points, sharing the device nodes below. -->
+  <rect x="36" y="83" width="640" height="307" rx="16" fill="#e5efff"/>
+  <rect x="696" y="83" width="388" height="307" rx="16" fill="#e0f4ef"/>
+  <text x="58" y="120" class="blue">整机模式</text>
+  <text x="162" y="120" class="small">遥操作、模型推理、技能执行</text>
+  <text x="718" y="120" class="green">独立模式</text>
+  <text x="820" y="120" class="small">设备开发与调试</text>
+  <rect x="58" y="139" width="596" height="74" rx="10" class="panel"/>
+  <g transform="translate(83 159)" class="icon" color="#2466c2">
+    <rect width="43" height="32" rx="4"/><path d="M0 9h43M15 15l-5 5 5 5m13-10 5 5-5 5m-5-11-4 12"/>
+  </g>
+  <text x="148" y="184" class="name">RobotClient</text>
+  <text x="632" y="183" text-anchor="end" class="muted">C++ / Python</text>
+  <path d="M96 213V272" class="flow"/>
+  <text x="110" y="249" class="small">Robot v2 · 申请控制权、发动作</text>
+  <path d="M620 273V215" class="back"/>
+  <text x="601" y="249" class="small" text-anchor="end">RobotState</text>
+  <rect x="58" y="274" width="596" height="94" rx="10" class="panel"/>
+  <text x="80" y="311" class="name">Coordinator</text>
+  <text x="80" y="345" class="small">控制权与故障联停</text>
+  <path d="M314 291v60" stroke="#c8d7e4" stroke-width="1.5"/>
+  <text x="342" y="311" class="name">ActionScheduler</text>
+  <text x="342" y="345" class="small">单点唤醒、片段定时调度</text>
+  <rect x="718" y="139" width="344" height="229" rx="10" class="panel"/>
+  <g text-anchor="middle">
+    <text x="890" y="187" class="name">独立设备客户端</text>
+    <text x="890" y="223" class="muted">双臂或单臂、双手或单手</text>
+    <path d="M750 247H1030" stroke="#d2e4e2" stroke-width="1.5"/>
+    <text x="890" y="288" class="green">直接向所选设备申请控制权</text>
+    <text x="890" y="330" class="small">只读订阅无需控制权</text>
+  </g>
+  <path d="M206 368V426" class="flow"/><path d="M506 427V370" class="back"/>
+  <path d="M799 368V426" class="direct"/><path d="M981 427V370" class="back"/>
+  <rect x="36" y="427" width="1048" height="72" rx="12" fill="#163852"/>
+  <text x="61" y="471" class="name white">Device v2  /  Fast DDS</text>
+  <text x="1056" y="470" text-anchor="end" class="white">设备节点统一校验控制权，每个资源同时只允许一个写者</text>
+  <!-- Protocol paths and node-level feedback. -->
+  <path d="M224 499V541" class="shared"/><path d="M328 542V501" class="back"/>
+  <path d="M630 499V541" class="shared"/><path d="M705 542V501" class="back"/>
+  <path d="M912 499V541" class="shared"/><path d="M987 542V501" class="back"/>
+  <rect x="36" y="543" width="480" height="85" rx="11" class="panel"/>
+  <g transform="translate(66 558)" class="icon" color="#2466c2">
+    <path d="M0 53h58M7 53v-7h25v7M15 46l4-12m8 12-1-12M15 22 4 9M25 18 14 4M15 2l27 6M15 11l22 6M49 16l6 8m-8 2 6 7m7-15 6 7"/>
+    <circle cx="9" cy="7" r="7"/><circle cx="22" cy="26" r="9"/><circle cx="44" cy="13" r="7"/>
+  </g>
+  <text x="155" y="579" class="name">双臂节点</text>
+  <text x="155" y="610" class="small">按侧调用，或用 sendPair 成对下发</text>
+  <rect x="536" y="543" width="264" height="85" rx="11" class="panel"/>
+  <rect x="820" y="543" width="264" height="85" rx="11" class="panel"/>
+  <use href="#hand" transform="translate(565 563)" color="#007467"/>
+  <use href="#hand" transform="translate(886 563) scale(-1 1)" color="#007467"/>
+  <text x="622" y="579" class="name">左手节点</text><text x="622" y="610" class="small">独立 YAML</text>
+  <text x="906" y="579" class="name">右手节点</text><text x="906" y="610" class="small">独立 YAML</text>
+  <path d="M276 628v32" class="shared"/><path d="M668 628v32" class="shared"/><path d="M952 628v32" class="shared"/>
+  <g text-anchor="middle">
+    <rect x="36" y="662" width="480" height="54" rx="10" fill="#dfeaff"/>
+    <text x="276" y="697" class="name blue">rocosDualArmMain</text>
+    <path d="M276 716v16H151v16M276 732h125v16" class="shared"/>
+    <path d="M151 732v16" class="shared"/>
+    <rect x="36" y="750" width="230" height="100" rx="11" class="panel"/>
+    <rect x="286" y="750" width="230" height="100" rx="11" class="panel"/>
+    <text x="151" y="780" class="name">左臂 v4</text><text x="151" y="809" class="small">StreamingServo</text>
+    <text x="401" y="780" class="name">右臂 v4</text><text x="401" y="809" class="small">StreamingServo</text>
+    <text x="151" y="835" class="small">Ruckig · 1 kHz</text><text x="401" y="835" class="small">Ruckig · 1 kHz</text>
+    <rect x="536" y="662" width="264" height="188" rx="11" fill="#e0f4ef"/>
+    <rect x="820" y="662" width="264" height="188" rx="11" fill="#e0f4ef"/>
+    <text x="668" y="703" class="name green">L20 V10</text><text x="952" y="703" class="name green">RH56E2</text>
+    <text x="668" y="738" class="muted">16 通道 · 0～255</text><text x="952" y="738" class="muted">6 通道 · 0～1000</text>
+    <path d="M562 760H774M846 760H1058" stroke="#b2d9d0" stroke-width="1.5"/>
+    <text x="668" y="797">50 Hz 控制</text><text x="952" y="797">50 Hz 控制</text>
+    <text x="668" y="828">30 Hz 位置采样</text><text x="952" y="828">30 Hz 位置采样</text>
+  </g>
+</svg>
