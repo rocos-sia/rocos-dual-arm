@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1044" viewBox="0 0 1120 1044" role="img" aria-labelledby="title desc">
+  <title id="title">代码架构与模块依赖</title>
+  <desc id="desc">整机客户端经 Coordinator 访问 Device v2，独立客户端可直连。双臂节点调用 dualarm SDK，双臂应用组合两份 v4 单臂控制实例，手节点使用各自的后端。</desc>
+  <defs>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:18px;fill:#18354f}
+      .heading {font-size:31px;font-weight:700}
+      .name {font-size:23px;font-weight:700}
+      .sub {font-size:21px;font-weight:700}
+      .body {fill:#385671}
+      .hint {font-size:17px;fill:#536f88}
+      .label {font-size:19px;font-weight:700}
+      .white {fill:white;stroke:#c4d3e0;stroke-width:1.6}
+      .blue {fill:#e4efff;stroke:#b2cfef;stroke-width:1.4}
+      .teal {fill:#dff4ed;stroke:#a4d9cc;stroke-width:1.4}
+      .amber {fill:#fff1dc;stroke:#edc995;stroke-width:1.4}
+      .red {fill:#ffe9e7;stroke:#efbfba;stroke-width:1.4}
+      .navy {fill:#183852}
+      .blueInk {fill:#1658ab}
+      .tealInk {fill:#006e60}
+      .amberInk {fill:#91460c}
+      .redInk {fill:#a33230}
+      .navyInk,.light {fill:white}
+      .blueLine,.tealLine,.amberLine,.feedbackLine,.navyLine {stroke-width:2.8;stroke-linejoin:round;fill:none}
+      .blueLine {stroke:#2266bd}
+      .tealLine {stroke:#008170}
+      .amberLine {stroke:#ba6419}
+      .feedbackLine {stroke:#5b7896;stroke-dasharray:7 5}
+      .navyLine {stroke:#254e72}
+    </style>
+    <marker id="blue" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#2266bd"/></marker>
+    <marker id="teal" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#008170"/></marker>
+    <marker id="amber" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#ba6419"/></marker>
+    <marker id="feedback" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#5b7896"/></marker>
+    <marker id="navy" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#254e72"/></marker>
+  </defs>
+  <rect width="1120" height="1044" fill="#f6f9fc" rx="20"/>
+  <text x="34" y="51" text-anchor="start" class="heading">代码架构与模块依赖</text>
+  <text x="1086" y="48" text-anchor="end" class="hint">两个 Git 仓库   /   三个开发分支</text>
+  <text x="34" y="96" text-anchor="start" class="label blueInk">01    rocos-dual-arm   /   dev</text>
+  <text x="1086" y="96" text-anchor="end" class="hint">应用、通信协议与设备节点</text>
+  <rect x="34" y="116" width="688" height="84" rx="13" class="blue"/>
+  <text x="378" y="150.5" text-anchor="middle" class="name blueInk">RobotClient   ·   C++ / Python</text>
+  <text x="378" y="180.5" text-anchor="middle" class="body">sdk/robot.cpp   ·   sdk/python/   ·   RobotAction / RobotState</text>
+  <path d="M378 200V245" class="blueLine" marker-end="url(#blue)"/>
+  <text x="395" y="229" text-anchor="start" class="label blueInk">Robot v2   /   Fast DDS</text>
+  <rect x="34" y="245" width="688" height="110" rx="13" class="white"/>
+  <text x="378" y="278" text-anchor="middle" class="name">rocos_coordinator</text>
+  <text x="378" y="308" text-anchor="middle" class="body">nodes/coordinator/   ·   main.cpp 管理任务与控制权</text>
+  <text x="378" y="336" text-anchor="middle" class="body">scheduler.cpp 调度与安全检查   ·   link.cpp 连接设备</text>
+  <rect x="750" y="116" width="336" height="239" rx="13" class="teal"/>
+  <text x="918" y="184.5" text-anchor="middle" class="name tealInk">独立设备客户端</text>
+  <text x="918" y="214.5" text-anchor="middle" class="body">sdk/hands.cpp</text>
+  <text x="918" y="242.5" text-anchor="middle" class="body">examples/devices/client.cpp</text>
+  <text x="918" y="270.5" text-anchor="middle" class="body">直接向设备申请控制权</text>
+  <text x="918" y="298.5" text-anchor="middle" class="body">只读订阅无需授权</text>
+  <path d="M378 355V384" class="blueLine" marker-end="url(#blue)"/>
+  <path d="M918 355V384" class="tealLine" marker-end="url(#teal)"/>
+  <rect x="34" y="384" width="1052" height="65" rx="13" class="navy"/>
+  <text x="56" y="425" text-anchor="start" class="name light">Device v2   /   Fast DDS</text>
+  <text x="1060" y="424" text-anchor="end" class="light">protocols/device/   ·   nodes/common/runtime.cpp 校验设备控制权</text>
+  <path d="M378 449V475" class="blueLine" marker-end="url(#blue)"/>
+  <path d="M918 449V475" class="tealLine" marker-end="url(#teal)"/>
+  <rect x="34" y="475" width="688" height="87" rx="13" class="blue"/>
+  <text x="378" y="511" text-anchor="middle" class="name blueInk">rocos_dual_arm_node</text>
+  <text x="378" y="541" text-anchor="middle" class="body">nodes/dual_arm/main.cpp   ·   ArmStream 适配单臂与双臂</text>
+  <rect x="750" y="475" width="336" height="87" rx="13" class="teal"/>
+  <text x="918" y="511" text-anchor="middle" class="name tealInk">rocos_hand_node × 2</text>
+  <text x="918" y="541" text-anchor="middle" class="body">nodes/hand/   ·   每手独立 YAML</text>
+  <path d="M918 562V608" class="tealLine" marker-end="url(#teal)"/>
+  <rect x="750" y="608" width="336" height="155" rx="13" class="teal"/>
+  <text x="918" y="649" text-anchor="middle" class="name tealInk">手部后端</text>
+  <text x="918" y="679" text-anchor="middle" class="body">backend.cpp   ·   bus.cpp</text>
+  <text x="918" y="707" text-anchor="middle" class="body">仿真或独立 SocketCAN</text>
+  <text x="918" y="735" text-anchor="middle" class="body">左 L20 V10   /   右 RH56E2</text>
+  <path d="M175 562V635" class="blueLine" marker-end="url(#blue)"/>
+  <text x="197" y="599" text-anchor="start" class="label blueInk">02    rocos-app   /   dualarm</text>
+  <rect x="34" y="635" width="282" height="128" rx="13" class="white"/>
+  <text x="175" y="677" text-anchor="middle" class="name">双臂 SDK</text>
+  <text x="175" y="707" text-anchor="middle" class="body">rocos::dualarm</text>
+  <text x="175" y="735" text-anchor="middle" class="body">Client / Observer</text>
+  <path d="M316 699H378" class="blueLine" marker-end="url(#blue)"/>
+  <text x="347" y="679" text-anchor="middle" class="hint">HTTP</text>
+  <text x="347" y="733" text-anchor="middle" class="hint">UDP</text>
+  <rect x="378" y="635" width="344" height="128" rx="13" class="blue"/>
+  <text x="550" y="677" text-anchor="middle" class="sub blueInk">rocosDualArmMain</text>
+  <text x="550" y="707" text-anchor="middle" class="body">dualarm/streaming_group.cpp</text>
+  <text x="550" y="735" text-anchor="middle" class="body">两侧会话与成对提交门控</text>
+  <path d="M175 763V840" class="navyLine" marker-end="url(#navy)"/>
+  <path d="M550 763V840" class="navyLine" marker-end="url(#navy)"/>
+  <text x="203" y="810" text-anchor="start" class="label blueInk">03    rocos-app   /   v4</text>
+  <rect x="34" y="840" width="282" height="135" rx="13" class="white"/>
+  <text x="175" y="885.5" text-anchor="middle" class="sub">librocos</text>
+  <text x="175" y="915.5" text-anchor="middle" class="body">客户端传输与状态订阅</text>
+  <text x="175" y="943.5" text-anchor="middle" class="body">librocos/src/streaming.cpp</text>
+  <rect x="378" y="840" width="708" height="135" rx="13" class="blue"/>
+  <text x="732" y="885.5" text-anchor="middle" class="name blueInk">单臂控制库 × 2</text>
+  <text x="732" y="915.5" text-anchor="middle" class="body">src/robot.cpp   →   Executor   →   StreamingServo   →   Ruckig</text>
+  <text x="732" y="943.5" text-anchor="middle" class="body">PositionController   →   CSP 位置输出   →   MuJoCo</text>
+  <text x="34" y="1015" text-anchor="start" class="body">双臂节点链接客户端 SDK，双臂应用链接单臂控制库。手节点独立运行，不依赖机械臂规划器。</text>
+</svg>

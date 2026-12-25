@@ -2,6 +2,8 @@
 
 当前代码采用 Robot v2 与 Device v2。整机模式只允许隔离仿真。双臂节点必须连接经核验的本地 MuJoCo App。单独传入 `--sim` 无法验证外部 App 使用的主站。实机手节点保留独立入口。
 
+[源码导航](#源码导航) · [成对下发与确认](#成对下发与确认) · [单臂伺服周期](#单臂伺服周期) · [整机任务状态机](#整机任务状态机) · [设备节点状态机](#设备节点状态机) · [时间和状态](#时间和状态)
+
 ![整机与独立控制两条路径，共用双臂和双手设备节点，虚线表示状态返回](figures/control-architecture.svg)
 
 ## 调用和控制权
@@ -10,6 +12,56 @@
 - [Coordinator](../nodes/coordinator/main.cpp) 负责资源、会话、控制权续租和故障联停。[调度器](../nodes/coordinator/scheduler.cpp) 检查计划、拼接单点及片段，按当前时间只取最新到期行。[Link](../nodes/coordinator/link.cpp) 负责适配设备、状态聚合与末帧确认。
 - 独立模式直接向设备申请控制权。两种模式共用[设备运行时](../nodes/common/runtime.cpp)。设备节点执行最后的写权限校验，未选资源仍可独立使用。只读观察无需控制权。
 - 单臂 v4 负责 StreamingServo 与 Ruckig。dualarm 组合两个单臂实例。两臂同时选择时走 `arms/pair`，单侧走对应独立路由。手节点按模型和通道布局转换，慢设备可跳过中间目标。跨设备写入没有原子提交保证。
+
+## 源码导航
+
+![整机节点、双臂 SDK、双臂应用和 v4 单臂控制库的代码依赖](figures/code-architecture.svg)
+
+本图对应 `rocos-dual-arm/dev` 与 `rocos-app` 的两个分支。核对时单臂 `v4` 为 `8ffe3f7`，双臂 `dualarm` 为 `28c773a` **加本地未提交改动**。单独检出该双臂提交缺少成对 Streaming 实现。构建前先核对配套 SDK、应用和 [CMake 选项](../nodes/README.md)。
+
+| 查什么 | 代码入口 | 主要职责 |
+|---|---|---|
+| 动作与观测 | [Python 封装](../sdk/python/rocos_robot.py) → [绑定](../sdk/python/bindings.cpp) → [C++ SDK](../sdk/robot.cpp) | 共用 [Robot v2](../protocols/robot/v2/WholeBody.idl)，管理请求、受理回执和状态读取 |
+| 任务与唤醒 | [Coordinator](../nodes/coordinator/main.cpp) · [ActionScheduler 和 SafetyManager](../nodes/coordinator/scheduler.cpp) | 授权、时效、跳变校验、到期行选择、断流和联停 |
+| 设备通信 | [Link](../nodes/coordinator/link.cpp) → [Device v2](../protocols/device/v2/Device.idl) → [Endpoint](../nodes/common/runtime.cpp) | 拆分目标、检查租约和序号、汇总反馈 |
+| 机械臂和手 | [ArmStream](../nodes/dual_arm/main.cpp) · [手节点](../nodes/hand/node.cpp) · [手后端](../nodes/hand/backend.cpp) | 机械臂调用双臂 SDK，手节点按各自 YAML 读写 |
+| 双臂客户端 | `dualarm/include/dualarm_streaming.h` · `dualarm/dualarm_streaming.cpp` | `sendPair` 发送成对目标，`finishPair` 检查末帧和两侧停止结果 |
+| 双臂应用 | `dualarm/streaming_group.{hpp,cpp}` | `DualArmStreamingGroup` 管理一对会话，`PairState` 和 `ArmGate` 协调放行与取消 |
+| v4 通信 | `librocos/src/streaming.cpp` · `src/streaming/transport.cpp` | 本机 HTTP 管理会话，UDP 传输目标与观测 |
+| v4 单臂执行 | `src/robot.cpp` · `src/executor.cpp` · `src/position_controller.cpp` | 启动伺服、切换运动对象，依次生成参考、生成指令、输出和确认 |
+| v4 在线规划 | `src/streaming/` 下的 `streaming_session.hpp`、`streaming_servo.cpp`、`online_target_generator.cpp` | 会话检查、目标交接、Ruckig 轨迹生成、制动与提交 |
+
+## 成对下发与确认
+
+![从 RobotClient 到两臂各自输出位置，StreamingObserver 读取状态并回传 RobotState](figures/streaming-pipeline.svg)
+
+1. **建立会话。** `acquire()` 选择两臂时，Coordinator 申请 `arms/pair`。设备节点创建左右两个 `StreamingObserver` 和一个写客户端。双臂应用为左右臂建立同一会话 ID 的两个 v4 会话。只选单臂时走分侧路由，调用 `sendJointTarget`。
+2. **确定下发时刻。** 单点唤醒调度线程，片段按绝对时间到期。若同时有多行到期，调度器取最新一行。原请求和行号保留在 `source_seq`、`source_row`。Coordinator 为实际下发的行另分配 `dispatched` 序号，`Link::send` 用该行到期时间填写 `sampled_ns`。
+3. **成对放行。** `ArmStream::send` 将 14 轴拆为两个 7 轴目标，转换到本地时钟后通过 `sendPair` 同包发送。双臂应用检查上一对是否均已确认、两侧会话和目标是否有效。任一检查不通过时整对拒绝，两个 `rejected` 计数均增加。通过时先写入两侧，再发布共享序号。两臂可在各自的下一个有效反馈周期取走目标。
+4. **核对输出。** 每臂核对输出快照后报告 `applied` 和提交时间。双臂进度取两侧 `applied` 的较小值。若已提交的一侧在后续检查中发现对侧超过 5 ms 仍未确认同一序号，当前实现会触发同伴取消。这个阈值用于故障检测，不能保证同周期输出。
+5. **正常结束。** `finish()` 等待计划排空并核对末行、所选设备进度与停止结果。双臂的 `finishPair` 检查两侧末帧，发出停止请求，再核对两个终态。手节点另行确认，四个设备没有跨设备原子提交保证。
+
+排查动作滞后时，先用 `accepted` 检查请求是否受理，再用 `source_seq / source_row` 定位实际下发的行。将 **`dispatched` 与所选设备的 `applied`** 比较。一个片段请求可产生多次下发，不能直接比较请求序号与设备序号。若两臂输出进度已追平，继续比较各自的参考位置、实际位置、速度和反馈时间。目标首次通过输出确认时，轨迹可能才走了一个周期。
+
+## 单臂伺服周期
+
+![v4 StreamingServo 启动条件、逐周期参考生成、位置输出、受控制动与故障处理](figures/streaming-servo-cycle.svg)
+
+`Robot::StartStreamingServo` 要求已启用 Streaming、仿真主站、位置模式、机械臂已使能且处于 `STOPPED`，同时排除脚本、RCI 或其他 Streaming 会话占用。启动时读取模型和驱动限制，`Reset` 核对上次输出、当前命令和反馈。随后通过 `EventServoReq` 进入已有的 `SERVOING` 状态，执行器切换为 `StreamingServo`。
+
+| 本周期遇到的情况 | v4 的处理 |
+|---|---|
+| 尚无首帧，仍在有效期内 | `Waiting` 保持初始参考位置 |
+| 反馈源时间与上一帧相同 | 仍检查会话期限，重发上次位置。成功时不消费新目标、不推进规划、不重复确认 |
+| 首个目标，或目标位置、速度变化 | 从已提交的参考位置、速度和加速度规划，按硬件周期采样。未给出的目标速度按零处理 |
+| 只有序号更新，或本周期没有新目标 | `Tracking` 继续已有轨迹，`Holding` 保持参考。相同数值的新序号仍可被确认 |
+| 轨迹走到终点 | 末速度为零则进入 `Holding`。末速度非零且无新目标接续时，`EndBrake` 制动后保持 |
+| 请求停止、首帧或续帧超时、租约到期、对侧取消 | `StopBrake` 制动至 `Finished`。规划推进失败也会尝试制动。正常与异常结束须结合 `reason` 区分 |
+| 反馈无效、制动不可行、执行失败或输出不符 | 进入 `Fault` 并请求安全停止，不确认失败的输出 |
+
+`GenerateRef` 调用 Ruckig 后检查候选点和后续制动可行性，复核输出位置差分得到的速度、加速度、Jerk 及耦合一致性。旧 `MoveServo` 的低通滤波和逐级限幅不在此路径中。这里保留约束检查，发现异常会制动或报错。
+
+`PositionController::GenerateCmd` 接收关节位置参考，`UpdateCmd` 校验并写出 CSP 位置。对新反馈周期，`CompleteCycle` 检查执行结果、输出模式和位置快照。核对成功后才提交本次推进，并为有效的新目标更新 `applied`。实测位置、速度和力矩来自反馈快照，和本次命令输出分开记录。
 
 ## 整机任务状态机
 

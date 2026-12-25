@@ -4,7 +4,10 @@
 
 [整机架构](docs/dual_arm_system_architecture.md) · [节点构建与运行](nodes/README.md) · [SDK 安装](sdk/README.md) · [换手与联网](config/README.md) · [仿真验证](docs/robot_control_validation.md)
 
-**架构图索引**　[控制链路](#控制链路) · [调度时序](#动作调度与设备周期) · [整机任务状态机](#整机任务状态机) · [设备节点状态机](#设备节点状态机) · [未来交接方案](docs/figures/mode-handover-proposal.svg)
+**架构图索引**
+
+- 从代码到执行　[控制总览](#控制链路) · [代码依赖](#代码架构) · [双臂动作全链路](#双臂动作全链路) · [StreamingServo 单周期](#单臂伺服周期)
+- 从调度到停止　[调度时序](#动作调度与设备周期) · [整机任务状态机](#整机任务状态机) · [设备节点状态机](#设备节点状态机) · [未来交接方案](docs/figures/mode-handover-proposal.svg)
 
 当前开发分支为 `dev`。首次运行可直接跳到[双手仿真快速开始](#双手仿真快速开始)。
 
@@ -19,6 +22,24 @@
 - **底层分工**由 `rocos-app` 的 `v4` 分支提供单臂库，`dualarm` 分支组合两个单臂。本仓库通过安装后的 SDK 调用双臂应用，负责设备接入、整机调度和上层接口。
 
 图中的遥操作、模型推理和技能执行代表三种可选的动作来源。当前按一次任务使用一个来源。任务中途的[无缝交接](docs/dual_arm_system_architecture.md#未来可选功能)留作未来需求，断流不会触发自动接管。
+
+## 代码架构
+
+![两个仓库三个分支的模块依赖，整机节点调用双臂 SDK，双臂应用组合两份 v4 单臂控制库](docs/figures/code-architecture.svg)
+
+从 [RobotClient](sdk/robot.cpp) 到 [Coordinator](nodes/coordinator/main.cpp) 和 [ArmStream](nodes/dual_arm/main.cpp) 的代码在本仓库。双臂节点链接客户端 SDK，规划器运行在独立的 `rocosDualArmMain` 进程中。图中的 `dualarm` 包含本地未发布改动，配套版本和文件入口见[源码导航](docs/dual_arm_system_architecture.md#源码导航)。
+
+## 双臂动作全链路
+
+![一条动作经调度、设备校验、双臂成对放行和两个 StreamingServo 输出，实测状态沿虚线返回](docs/figures/streaming-pipeline.svg)
+
+**Coordinator 决定何时发，单臂 StreamingServo 决定每个周期如何运动。** 两臂共享目标序号与时间戳，各自确认位置输出。只有上一对均确认后，双臂应用才接受下一对。应用判断到位时还要读取实际位置和速度。详见[成对下发与确认](docs/dual_arm_system_architecture.md#成对下发与确认)。
+
+## 单臂伺服周期
+
+![单臂 v4 从进入 SERVOING、处理反馈、Ruckig 规划到 CSP 输出、提交或停止的运行逻辑](docs/figures/streaming-servo-cycle.svg)
+
+每臂在现有 `SERVOING` 状态内运行 `StreamingServo`。首个目标或目标位置、速度变化时重规划。跟踪中即使没有新目标，也按原轨迹继续推进，直到到达终点或触发停止条件。位置输出不经过旧 `MoveServo` 的滤波与逐级限幅，仍要通过[轨迹和输出校验](docs/dual_arm_system_architecture.md#单臂伺服周期)。
 
 ## 动作调度与设备周期
 

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1178" viewBox="0 0 1120 1178" role="img" aria-labelledby="title desc">
+  <title id="title">StreamingServo 的单臂伺服周期</title>
+  <desc id="desc">启动时复用 SERVOING。每个新反馈周期按目标变化选择重规划、继续、保持或制动。位置控制器输出后再核对快照并确认。重复反馈仅重发位置，异常进入故障处理。</desc>
+  <defs>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:18px;fill:#18354f}
+      .heading {font-size:31px;font-weight:700}
+      .name {font-size:23px;font-weight:700}
+      .sub {font-size:21px;font-weight:700}
+      .body {fill:#385671}
+      .hint {font-size:17px;fill:#536f88}
+      .label {font-size:19px;font-weight:700}
+      .white {fill:white;stroke:#c4d3e0;stroke-width:1.6}
+      .blue {fill:#e4efff;stroke:#b2cfef;stroke-width:1.4}
+      .teal {fill:#dff4ed;stroke:#a4d9cc;stroke-width:1.4}
+      .amber {fill:#fff1dc;stroke:#edc995;stroke-width:1.4}
+      .red {fill:#ffe9e7;stroke:#efbfba;stroke-width:1.4}
+      .navy {fill:#183852}
+      .blueInk {fill:#1658ab}
+      .tealInk {fill:#006e60}
+      .amberInk {fill:#91460c}
+      .redInk {fill:#a33230}
+      .navyInk,.light {fill:white}
+      .blueLine,.tealLine,.amberLine,.feedbackLine,.navyLine {stroke-width:2.8;stroke-linejoin:round;fill:none}
+      .blueLine {stroke:#2266bd}
+      .tealLine {stroke:#008170}
+      .amberLine {stroke:#ba6419}
+      .feedbackLine {stroke:#5b7896;stroke-dasharray:7 5}
+      .navyLine {stroke:#254e72}
+    </style>
+    <marker id="blue" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#2266bd"/></marker>
+    <marker id="teal" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#008170"/></marker>
+    <marker id="amber" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#ba6419"/></marker>
+    <marker id="feedback" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#5b7896"/></marker>
+    <marker id="navy" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#254e72"/></marker>
+  </defs>
+  <rect width="1120" height="1178" fill="#f6f9fc" rx="20"/>
+  <text x="34" y="51" text-anchor="start" class="heading">StreamingServo 的单臂伺服周期</text>
+  <text x="1086" y="48" text-anchor="end" class="hint">rocos-app   /   v4   ·   MuJoCo 位置模式</text>
+  <rect x="34" y="83" width="1052" height="86" rx="13" class="blue"/>
+  <text x="560" y="118.5" text-anchor="middle" class="name blueInk">会话启动一次   ·   Robot::StartStreamingServo</text>
+  <text x="560" y="148.5" text-anchor="middle" class="body">检查使能、停止状态和冲突任务   →   Reset 对齐初始位置   →   复用 SERVOING 状态，切换 Motion</text>
+  <path d="M426 169V204" class="blueLine" marker-end="url(#blue)"/>
+  <rect x="34" y="204" width="784" height="93" rx="13" class="white"/>
+  <text x="426" y="243" text-anchor="middle" class="name">Executor::Update   →   StreamingServo::GenerateRef</text>
+  <text x="426" y="273" text-anchor="middle" class="body">检查周期、CSP 模式、反馈时间、跟随误差与会话期限</text>
+  <path d="M818 250H848" class="navyLine" marker-end="url(#navy)"/>
+  <rect x="848" y="204" width="238" height="190" rx="13" class="white"/>
+  <text x="967" y="248" text-anchor="middle" class="sub">重复反馈</text>
+  <text x="967" y="278" text-anchor="middle" class="body">重发上次位置</text>
+  <text x="967" y="306" text-anchor="middle" class="body">本次不取目标</text>
+  <text x="967" y="334" text-anchor="middle" class="body">不推进轨迹</text>
+  <text x="967" y="362" text-anchor="middle" class="body">成功时不提交新进度</text>
+  <path d="M426 297V340" class="blueLine" marker-end="url(#blue)"/>
+  <text x="447" y="326" text-anchor="start" class="hint">新反馈</text>
+  <rect x="34" y="340" width="784" height="90" rx="13" class="blue"/>
+  <text x="426" y="377.5" text-anchor="middle" class="name blueInk">Session::check / take</text>
+  <text x="426" y="407.5" text-anchor="middle" class="body">正常时取已放行的目标，复查范围、序号和时效。缺省 dq 为零</text>
+  <path d="M426 430V451H197V475" class="blueLine" marker-end="url(#blue)"/>
+  <path d="M426 451H543V475" class="blueLine" marker-end="url(#blue)"/>
+  <path d="M543 451H906V475" class="amberLine" marker-end="url(#amber)"/>
+  <rect x="34" y="475" width="326" height="133" rx="13" class="blue"/>
+  <text x="197" y="505" text-anchor="middle" class="sub blueInk">首个目标或 q / dq 改变</text>
+  <text x="197" y="535" text-anchor="middle" class="body">从已提交状态重新规划</text>
+  <text x="197" y="563" text-anchor="middle" class="body">Ruckig   ·   Generator::Next</text>
+  <text x="197" y="591" text-anchor="middle" class="body">按硬件 dt 取下一点</text>
+  <rect x="380" y="475" width="326" height="133" rx="13" class="white"/>
+  <text x="543" y="505" text-anchor="middle" class="sub">无新目标或数值相同</text>
+  <text x="543" y="535" text-anchor="middle" class="body">Tracking 继续原轨迹</text>
+  <text x="543" y="563" text-anchor="middle" class="body">Holding 复用上次参考位置</text>
+  <text x="543" y="591" text-anchor="middle" class="body">非零末速到终点后制动</text>
+  <rect x="726" y="475" width="360" height="133" rx="13" class="amber"/>
+  <text x="906" y="505" text-anchor="middle" class="sub amberInk">停止、超时或对侧取消</text>
+  <text x="906" y="535" text-anchor="middle" class="body">StopBrake 执行受控制动</text>
+  <text x="906" y="563" text-anchor="middle" class="body">Next 失败也尝试制动</text>
+  <text x="906" y="591" text-anchor="middle" class="body">制动不可行则进入 Fault</text>
+  <path d="M197 608V630H543" class="blueLine"/>
+  <path d="M906 608V630H543" class="amberLine"/>
+  <path d="M543 608V651" class="blueLine" marker-end="url(#blue)"/>
+  <rect x="34" y="651" width="1052" height="85" rx="13" class="white"/>
+  <text x="560" y="686" text-anchor="middle" class="name">检查候选位置   →   生成关节位置参考</text>
+  <text x="560" y="716" text-anchor="middle" class="body">规划时检查关节范围和制动可行性，输出前核对离散速度、加速度、Jerk 及位置耦合</text>
+  <path d="M543 736V768" class="blueLine" marker-end="url(#blue)"/>
+  <rect x="34" y="768" width="1052" height="83" rx="13" class="blue"/>
+  <text x="560" y="802" text-anchor="middle" class="name blueInk">PositionController   ·   GenerateCmd → UpdateCmd</text>
+  <text x="560" y="832" text-anchor="middle" class="body">校验关节位置指令，调用 SetPosition 输出到仿真主站   ·   CSP 模式 8</text>
+  <path d="M543 851V883" class="blueLine" marker-end="url(#blue)"/>
+  <rect x="34" y="883" width="1052" height="83" rx="13" class="teal"/>
+  <text x="560" y="917" text-anchor="middle" class="name tealInk">StreamingServo::CompleteCycle</text>
+  <text x="560" y="947" text-anchor="middle" class="body">核对返回值和输出快照   →   成功时提交推进的轨迹点   →   更新有效目标的 applied 并记录状态</text>
+  <path d="M198 966V1002" class="tealLine" marker-end="url(#teal)"/>
+  <path d="M543 966V1002" class="amberLine" marker-end="url(#amber)"/>
+  <path d="M906 966V1002" class="navyLine" marker-end="url(#navy)"/>
+  <rect x="34" y="1002" width="328" height="111" rx="13" class="teal"/>
+  <text x="198" y="1035.5" text-anchor="middle" class="sub tealInk">继续下一周期</text>
+  <text x="198" y="1065.5" text-anchor="middle" class="body">跟踪或保持，等待新目标</text>
+  <text x="198" y="1093.5" text-anchor="middle" class="body">末速制动 EndBrake 后保持</text>
+  <rect x="380" y="1002" width="326" height="111" rx="13" class="amber"/>
+  <text x="543" y="1035.5" text-anchor="middle" class="sub amberInk">Finished</text>
+  <text x="543" y="1065.5" text-anchor="middle" class="body">StopBrake 制动结束</text>
+  <text x="543" y="1093.5" text-anchor="middle" class="body">关闭本次伺服会话</text>
+  <rect x="724" y="1002" width="362" height="111" rx="13" class="red"/>
+  <text x="905" y="1035.5" text-anchor="middle" class="sub redInk">Fault</text>
+  <text x="905" y="1065.5" text-anchor="middle" class="body">反馈异常、执行失败或输出不符</text>
+  <text x="905" y="1093.5" text-anchor="middle" class="body">记录故障并请求安全停止</text>
+  <text x="34" y="1150" text-anchor="start" class="body">轨迹由 Ruckig 生成。此路径保留限值检查，不经过旧 MoveServo 的低通滤波和逐级限幅。</text>
+</svg>

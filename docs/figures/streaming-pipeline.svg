@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1046" viewBox="0 0 1120 1046" role="img" aria-labelledby="title desc">
+  <title id="title">一条双臂动作如何执行</title>
+  <desc id="desc">单点或片段经整机调度与设备校验送至双臂应用。双臂共享序号，分别执行 Ruckig 轨迹并确认输出。StreamingObserver 经设备状态向整机客户端反馈。</desc>
+  <defs>
+    <style>
+      text {font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:18px;fill:#18354f}
+      .heading {font-size:31px;font-weight:700}
+      .name {font-size:23px;font-weight:700}
+      .sub {font-size:21px;font-weight:700}
+      .body {fill:#385671}
+      .hint {font-size:17px;fill:#536f88}
+      .label {font-size:19px;font-weight:700}
+      .white {fill:white;stroke:#c4d3e0;stroke-width:1.6}
+      .blue {fill:#e4efff;stroke:#b2cfef;stroke-width:1.4}
+      .teal {fill:#dff4ed;stroke:#a4d9cc;stroke-width:1.4}
+      .amber {fill:#fff1dc;stroke:#edc995;stroke-width:1.4}
+      .red {fill:#ffe9e7;stroke:#efbfba;stroke-width:1.4}
+      .navy {fill:#183852}
+      .blueInk {fill:#1658ab}
+      .tealInk {fill:#006e60}
+      .amberInk {fill:#91460c}
+      .redInk {fill:#a33230}
+      .navyInk,.light {fill:white}
+      .blueLine,.tealLine,.amberLine,.feedbackLine,.navyLine {stroke-width:2.8;stroke-linejoin:round;fill:none}
+      .blueLine {stroke:#2266bd}
+      .tealLine {stroke:#008170}
+      .amberLine {stroke:#ba6419}
+      .feedbackLine {stroke:#5b7896;stroke-dasharray:7 5}
+      .navyLine {stroke:#254e72}
+    </style>
+    <marker id="blue" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#2266bd"/></marker>
+    <marker id="teal" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#008170"/></marker>
+    <marker id="amber" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#ba6419"/></marker>
+    <marker id="feedback" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#5b7896"/></marker>
+    <marker id="navy" markerUnits="userSpaceOnUse" orient="auto" refX="10" refY="5" markerWidth="11" markerHeight="10"><path d="M0 0L11 5L0 10Z" fill="#254e72"/></marker>
+  </defs>
+  <rect width="1120" height="1046" fill="#f6f9fc" rx="20"/>
+  <text x="34" y="51" text-anchor="start" class="heading">一条双臂动作如何执行</text>
+  <text x="1086" y="48" text-anchor="end" class="hint">整机模式   /   自上而下看指令，沿虚线看反馈</text>
+  <rect x="34" y="86" width="680" height="88" rx="13" class="blue"/>
+  <text x="374" y="122.5" text-anchor="middle" class="name blueInk">RobotClient   ·   单点或动作片段</text>
+  <text x="374" y="152.5" text-anchor="middle" class="body">关节位置 q，速度 dq 可选   ·   按来源的实际频率提交</text>
+  <path d="M374 174V207" class="blueLine" marker-end="url(#blue)"/>
+  <text x="393" y="197" text-anchor="start" class="hint">Robot v2</text>
+  <rect x="34" y="207" width="680" height="108" rx="13" class="white"/>
+  <text x="374" y="239" text-anchor="middle" class="name">Coordinator   /   ActionScheduler</text>
+  <text x="374" y="269" text-anchor="middle" class="body">先校验控制权和动作，再由新单点或片段截止时间唤醒</text>
+  <text x="374" y="297" text-anchor="middle" class="body">取最新到期行，分配下发序号并交给 Link</text>
+  <path d="M374 315V348" class="blueLine" marker-end="url(#blue)"/>
+  <text x="393" y="338" text-anchor="start" class="hint">Device v2   ·   arms/pair</text>
+  <rect x="34" y="348" width="680" height="98" rx="13" class="white"/>
+  <text x="374" y="389.5" text-anchor="middle" class="name">Endpoint   →   ArmStream::send</text>
+  <text x="374" y="419.5" text-anchor="middle" class="body">校验设备授权与时效，拆成左、右各 7 轴关节目标</text>
+  <path d="M374 446V482" class="blueLine" marker-end="url(#blue)"/>
+  <text x="393" y="471" text-anchor="start" class="hint">sendPair   ·   一份 UDP 数据包</text>
+  <rect x="34" y="482" width="680" height="114" rx="13" class="blue"/>
+  <text x="374" y="517" text-anchor="middle" class="sub blueInk">rocosDualArmMain   /   DualArmStreamingGroup</text>
+  <text x="374" y="547" text-anchor="middle" class="body">双侧检查通过且上一对均已确认，才接收新目标</text>
+  <text x="374" y="575" text-anchor="middle" class="body">分别写入两个 Session，用相同的序号和采样时间一起放行</text>
+  <path d="M374 596V616H196V637" class="blueLine" marker-end="url(#blue)"/>
+  <path d="M374 616H552V637" class="blueLine" marker-end="url(#blue)"/>
+  <rect x="34" y="637" width="324" height="110" rx="13" class="white"/>
+  <text x="196" y="670" text-anchor="middle" class="sub">左臂 v4   ·   StreamingServo</text>
+  <text x="196" y="700" text-anchor="middle" class="body">按本臂周期推进 Ruckig</text>
+  <text x="196" y="728" text-anchor="middle" class="body">名义 1 kHz   ·   独立执行</text>
+  <path d="M196 747V781" class="navyLine" marker-end="url(#navy)"/>
+  <rect x="34" y="781" width="324" height="94" rx="13" class="blue"/>
+  <text x="196" y="820.5" text-anchor="middle" class="sub blueInk">CSP 位置输出</text>
+  <text x="196" y="850.5" text-anchor="middle" class="body">MuJoCo   ·   核对命令快照</text>
+  <rect x="390" y="637" width="324" height="110" rx="13" class="white"/>
+  <text x="552" y="670" text-anchor="middle" class="sub">右臂 v4   ·   StreamingServo</text>
+  <text x="552" y="700" text-anchor="middle" class="body">按本臂周期推进 Ruckig</text>
+  <text x="552" y="728" text-anchor="middle" class="body">名义 1 kHz   ·   独立执行</text>
+  <path d="M552 747V781" class="navyLine" marker-end="url(#navy)"/>
+  <rect x="390" y="781" width="324" height="94" rx="13" class="blue"/>
+  <text x="552" y="820.5" text-anchor="middle" class="sub blueInk">CSP 位置输出</text>
+  <text x="552" y="850.5" text-anchor="middle" class="body">MuJoCo   ·   核对命令快照</text>
+  <path d="M196 875V901H552V875" class="navyLine"/>
+  <path d="M374 901V927" class="navyLine" marker-end="url(#navy)"/>
+  <rect x="34" y="927" width="680" height="86" rx="13" class="teal"/>
+  <text x="374" y="962.5" text-anchor="middle" class="name tealInk">双侧输出进度</text>
+  <text x="374" y="992.5" text-anchor="middle" class="body">两侧各自报告 applied，成对进度取较小序号</text>
+  <rect x="764" y="86" width="322" height="88" rx="13" class="teal"/>
+  <text x="925" y="122.5" text-anchor="middle" class="name tealInk">RobotState</text>
+  <text x="925" y="152.5" text-anchor="middle" class="body">应用读取状态与执行进度</text>
+  <rect x="764" y="207" width="322" height="108" rx="13" class="teal"/>
+  <text x="925" y="239" text-anchor="middle" class="sub tealInk">状态汇总</text>
+  <text x="925" y="269" text-anchor="middle" class="body">Link 汇总 Device v2 状态</text>
+  <text x="925" y="297" text-anchor="middle" class="body">默认 100 Hz 发布整机状态</text>
+  <rect x="764" y="348" width="322" height="98" rx="13" class="teal"/>
+  <text x="925" y="389.5" text-anchor="middle" class="sub tealInk">双侧 StreamingObserver</text>
+  <text x="925" y="419.5" text-anchor="middle" class="body">位置、速度、力矩与参考位置</text>
+  <path d="M925 207V174" class="feedbackLine" marker-end="url(#feedback)"/>
+  <path d="M925 348V315" class="feedbackLine" marker-end="url(#feedback)"/>
+  <path d="M764 130H714" class="feedbackLine" marker-end="url(#feedback)"/>
+  <path d="M714 970H744V397H764" class="feedbackLine" marker-end="url(#feedback)"/>
+  <rect x="777" y="482" width="309" height="159" rx="13" class="white"/>
+  <text x="931.5" y="525" text-anchor="middle" class="sub">只选一条臂时</text>
+  <text x="931.5" y="555" text-anchor="middle" class="body">调用 sendJointTarget</text>
+  <text x="931.5" y="583" text-anchor="middle" class="body">直接写入单侧会话</text>
+  <text x="931.5" y="611" text-anchor="middle" class="body">无需等待另一侧确认</text>
+  <rect x="777" y="663" width="309" height="144" rx="13" class="white"/>
+  <text x="931.5" y="698.5" text-anchor="middle" class="sub">同时选手时</text>
+  <text x="931.5" y="728.5" text-anchor="middle" class="body">Link 另发到左右手节点</text>
+  <text x="931.5" y="756.5" text-anchor="middle" class="body">各自 50 Hz 取目标</text>
+  <text x="931.5" y="784.5" text-anchor="middle" class="body">30 Hz 读位置反馈</text>
+  <rect x="777" y="829" width="309" height="184" rx="13" class="amber"/>
+  <text x="931.5" y="870" text-anchor="middle" class="sub amberInk">如何判断到位</text>
+  <text x="931.5" y="900" text-anchor="middle" class="body">受理只表示进入计划</text>
+  <text x="931.5" y="928" text-anchor="middle" class="body">applied 表示已确认输出</text>
+  <text x="931.5" y="956" text-anchor="middle" class="body">两臂可能相差若干周期</text>
+  <text x="931.5" y="984" text-anchor="middle" class="body">到位要看实测位置与速度</text>
+</svg>
