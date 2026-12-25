@@ -1,0 +1,26 @@
+ROCOS Robot SDK v2 本地安装包
+
+适用于 Linux 本机架构，依赖 Fast DDS 3.6.2.0、Fast CDR 2.3.6、foonathan memory 和线程库。
+节点需要 yaml-cpp。双臂仿真还需配套的 rocosDualArmMain、v4、libcurl 和 MuJoCo。
+第三方依赖和仿真器需单独安装。使用与 Python 扩展文件名匹配的 CPython 版本。
+
+在本目录执行以下命令。deps 应指向已安装 Fast DDS 等依赖的前缀。
+    prefix="$PWD"
+    export CMAKE_PREFIX_PATH="$prefix:$deps${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+    export LD_LIBRARY_PATH="$deps/lib:$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+外部 CMake 工程使用 C++17，包含 rocos/robot.hpp 与 rocos/hands.hpp。
+    find_package(rocos_robot 2 CONFIG REQUIRED)
+    target_link_libraries(client PRIVATE rocos::robot rocos::hands)
+
+带有 Python 扩展时执行
+    export PYTHONPATH="$(echo "$prefix"/lib*/python*/site-packages)${PYTHONPATH:+:$PYTHONPATH}"
+    python3 -c 'from rocos_robot import RobotClient'
+
+本地双手仿真示例，分别在三个终端设置上述路径并运行
+    bin/rocos_hand_node 78 bench share/rocos_robot/devices/l20_left.yaml --sim
+    bin/rocos_hand_node 78 bench share/rocos_robot/devices/rh56e2_right.yaml --sim
+    bin/rocos_coordinator 78 bench --sim
+
+各组件必须使用 v2。默认回环。整机仅用于隔离仿真。
+配置位于 share/rocos_robot，USB 序列号已替换为占位符。禁止用示例配置直接驱动实机。

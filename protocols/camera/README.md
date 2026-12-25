@@ -138,15 +138,15 @@ CAMERA_INVALID_ARGUMENT：字段/布局非法；DISCONNECTED：设备不在线�
 
 ## 构建与验证范围
 
-可选开关 `ROCOS_BUILD_CAMERA=ON` 只生成业务类型并构建线格式测试，默认不启用、不改通用库 API，也不依赖 RealSense SDK。当前独立 worktree 复用主工作目录已有依赖，可在本 worktree 根目录运行：
+可选开关 `ROCOS_BUILD_CAMERA=ON` 只生成业务类型并构建线格式测试，默认不启用、不改通用库 API，也不依赖 RealSense SDK。按[根目录说明](../../README.md)准备锁定依赖后，在仓库根目录运行以下命令。
 
 ```bash
-source /home/rocos/Documents/GitHub/rocos-dual-arm/scripts/env.sh
-cmake -S . -B build -G Ninja -DROCOS_BUILD_CAMERA=ON -DBUILD_TESTING=ON \
+source scripts/env.sh
+cmake -S . -B build/camera -G Ninja -DROCOS_BUILD_CAMERA=ON -DBUILD_TESTING=ON \
   -DFASTDDSGEN_EXECUTABLE="$ROCOS_COMM_ROOT/work/deps-src/fastddsgen/scripts/fastddsgen" \
   -DROCOS_DEPENDENCY_PREFIX="$ROCOS_COMM_ROOT/work/deps-install"
-cmake --build build -j 4
-ctest --test-dir build --output-on-failure
+cmake --build build/camera -j 4
+ctest --test-dir build/camera --output-on-failure
 ```
 
 独立应用可以通过已有 `rocos_generate_idl` 引用本目录唯一 IDL 来源，链接自己的生成类型和 rocos_comm。`contracts.hpp` 提供地址及 Client/Server 类型别名，但不包含服务 handler。草案未安装为稳定相机 SDK 包。

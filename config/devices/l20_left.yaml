@@ -1,0 +1,16 @@
+# 左手 L20 V10 使用 G20 分指协议。现场独立 XCAN-USB 枚举为 can2。
+hands:
+  left:
+    mount: left
+    driver: linkerhand_g20
+    interface: can2
+    usb_product: XCAN-USB
+    usb_port: 0
+    bitrate: 1000000  # bit/s
+    can_id: 0x28
+    active_channels: 16
+    # 每组按拇指到小指依次发送五帧，逐帧等待位置回复。
+    confirm_positions: true
+    requested_command_hz: 50
+    requested_feedback_hz: 30  # 整手独立位置采样
+    # 保持设备速度。204 仅用于拇指试验，未确认生效。

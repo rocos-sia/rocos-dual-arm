@@ -1,0 +1,16 @@
+# 右手 RH56E2，现场接线为 LYS 双通道适配器第一路。
+hands:
+  right:
+    mount: right
+    driver: inspire_rh56e2
+    interface: can0
+    usb_product: LYS UTF2202 HS v2
+    usb_serial: SET_LOCAL_SERIAL  # 实机使用本地副本填写适配器序列号
+    usb_port: 0
+    bitrate: 1000000  # bit/s
+    can_id: 2
+    active_channels: 6
+    requested_command_hz: 50
+    requested_feedback_hz: 30
+    # 六路默认速度，设备寄存器刻度 0～1000。当前仅食指做过动态测试。
+    speed: 1000

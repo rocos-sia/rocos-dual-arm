@@ -57,7 +57,9 @@ bool receive_frame(int fd, can_frame& frame) {
 
 }  // namespace
 
-SocketCan::SocketCan(const std::string& interface, int hand_id, Deadline deadline) {
+SocketCan::SocketCan(const std::string& interface, int hand_id, Deadline deadline,
+                     std::optional<can_filter> device_filter)
+    : fixed_filter_(device_filter.has_value()) {
     const auto index = if_nametoindex(interface.c_str());
     if (index == 0) {
         const int interface_error = errno;
@@ -74,8 +76,8 @@ SocketCan::SocketCan(const std::string& interface, int hand_id, Deadline deadlin
         if (fd_ < 0) {
             throw_errno("opening SocketCAN");
         }
-        // A transaction installs its own receive filter.
-        if (setsockopt(fd_, SOL_CAN_RAW, CAN_RAW_FILTER, nullptr, 0) < 0) {
+        const auto* filter = device_filter ? &*device_filter : nullptr;
+        if (setsockopt(fd_, SOL_CAN_RAW, CAN_RAW_FILTER, filter, filter ? sizeof(*filter) : 0) < 0) {
             throw_errno("initializing CAN receive filter");
         }
 
@@ -122,9 +124,21 @@ void SocketCan::send(const can_frame& frame, Deadline deadline) const {
 
 std::optional<can_frame> SocketCan::exchange(const can_frame& request, unsigned reply_length,
                                              Deadline deadline, FrameValidator valid) const {
+    std::optional<can_frame> result;
+    receive_series(request, deadline, [&](const can_frame& reply) {
+        const bool matches = reply_length == 0 ? is_write_ack(request, reply) : reply.len == reply_length;
+        if (!matches || (valid && !valid(reply))) return false;
+        result = reply;
+        return true;
+    });
+    return result;
+}
+
+bool SocketCan::receive_series(const can_frame& request, Deadline deadline,
+                              const std::function<bool(const can_frame&)>& consume) const {
     // CAN_ERR_FLAG in the mask would select the kernel's error-frame filter list.
     const can_filter filter{request.can_id, CAN_EFF_MASK | CAN_EFF_FLAG | CAN_RTR_FLAG};
-    if (setsockopt(fd_, SOL_CAN_RAW, CAN_RAW_FILTER, &filter, sizeof(filter)) < 0) {
+    if (!fixed_filter_ && setsockopt(fd_, SOL_CAN_RAW, CAN_RAW_FILTER, &filter, sizeof(filter)) < 0) {
         throw_errno("setting receive filter");
     }
 
@@ -156,13 +170,9 @@ std::optional<can_frame> SocketCan::exchange(const can_frame& request, unsigned 
         if (!receive_frame(fd_, reply) || reply.can_id != request.can_id) {
             continue;
         }
-        const bool matches = reply_length == 0 ? is_write_ack(request, reply)
-                                               : reply.len == reply_length;
-        if (matches && (!valid || valid(reply))) {
-            return reply;
-        }
+        if (consume(reply)) return true;
     }
-    return std::nullopt;
+    return false;
 }
 
 }  // namespace rh56e2

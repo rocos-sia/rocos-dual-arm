@@ -1,0 +1,1 @@
+Dual-arm configuration validated: "/tmp/rocos-dual-check.pMr5OYYy/rocos-app/dualarm/config/app.yaml" (left=0, right=1)

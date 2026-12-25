@@ -1,0 +1,249 @@
+{
+  "writer": {
+    "left": {
+      "final": {
+        "seconds": 1800.02,
+        "sent": 90000.0,
+        "applied": 90000.0,
+        "selected": 89997.0,
+        "samples": 54001.0,
+        "ticks": 90001.0,
+        "missed": 0.0,
+        "max_gap_ms": 36.2135,
+        "max_age_ms": 35.6002,
+        "normal": 1.0,
+        "rejected": 0.0
+      },
+      "max_gap_before_final_10s_ms": 36.2135,
+      "checkpoints": 180
+    },
+    "right": {
+      "final": {
+        "seconds": 1800.01,
+        "sent": 90000.0,
+        "applied": 90000.0,
+        "selected": 90000.0,
+        "samples": 54001.0,
+        "ticks": 90000.0,
+        "missed": 0.0,
+        "max_gap_ms": 34.8738,
+        "max_age_ms": 36.2854,
+        "normal": 1.0,
+        "rejected": 0.0
+      },
+      "max_gap_before_final_10s_ms": 34.8738,
+      "checkpoints": 180
+    }
+  },
+  "reader": {
+    "left": {
+      "final": {
+        "seconds": 1800.0,
+        "sent": 0.0,
+        "applied": 90000.0,
+        "selected": 89997.0,
+        "samples": 54000.0,
+        "ticks": 90001.0,
+        "missed": 0.0,
+        "max_gap_ms": 66.7022,
+        "max_age_ms": 35.992,
+        "normal": 1.0,
+        "rejected": 0.0
+      },
+      "max_gap_before_final_10s_ms": 36.2135,
+      "checkpoints": 180
+    },
+    "right": {
+      "final": {
+        "seconds": 1800.0,
+        "sent": 0.0,
+        "applied": 90000.0,
+        "selected": 90000.0,
+        "samples": 54001.0,
+        "ticks": 90000.0,
+        "missed": 0.0,
+        "max_gap_ms": 34.8738,
+        "max_age_ms": 35.0473,
+        "normal": 1.0,
+        "rejected": 0.0
+      },
+      "max_gap_before_final_10s_ms": 34.8738,
+      "checkpoints": 180
+    }
+  },
+  "simulation_only": true,
+  "protocol": "Device v1",
+  "mujoco": {
+    "integrated2": {
+      "replay": [
+        {
+          "file": "cycles-1.bin",
+          "exit": 0,
+          "jerk": 10000,
+          "scale": 1.0,
+          "message": "cycles=57608 applied=2036 max_q=0 max_cmd=0 max_v=0 max_a=0 peak_diff_jerk=9583.33282299"
+        },
+        {
+          "file": "cycles-2.bin",
+          "exit": 0,
+          "jerk": 10000,
+          "scale": 1.0,
+          "message": "cycles=57607 applied=2036 max_q=0 max_cmd=0 max_v=0 max_a=0 peak_diff_jerk=9583.07513902"
+        }
+      ],
+      "metrics": {
+        "hands-left": {
+          "sent": 3050,
+          "last_applied": 3050,
+          "normal": true,
+          "missed_ticks": 0,
+          "selected": 3050,
+          "unique_feedback_hz": 29.999994262480616
+        },
+        "hands-right": {
+          "sent": 3050,
+          "last_applied": 3050,
+          "normal": true,
+          "missed_ticks": 0,
+          "selected": 3050,
+          "unique_feedback_hz": 30.00000130518848
+        },
+        "arms-pair": {
+          "sent": 2036,
+          "last_applied": 2036,
+          "normal": true,
+          "missed_ticks": 4,
+          "selected": 2036
+        },
+        "left": {
+          "missing": 0,
+          "over_2ms": 1,
+          "plan_over_1ms": 0
+        },
+        "right": {
+          "missing": 0,
+          "over_2ms": 1,
+          "plan_over_1ms": 0
+        }
+      }
+    },
+    "expire": {
+      "replay": [
+        {
+          "file": "cycles-1.bin",
+          "exit": 0,
+          "jerk": 10000,
+          "scale": 1.0,
+          "message": "cycles=4909 applied=170 max_q=0 max_cmd=0 max_v=0 max_a=0 peak_diff_jerk=9579.75783737"
+        },
+        {
+          "file": "cycles-2.bin",
+          "exit": 0,
+          "jerk": 10000,
+          "scale": 1.0,
+          "message": "cycles=4908 applied=170 max_q=0 max_cmd=0 max_v=0 max_a=0 peak_diff_jerk=9569.35182276"
+        }
+      ],
+      "metrics": {
+        "hands-left": {
+          "sent": 500,
+          "last_applied": 500,
+          "normal": true,
+          "missed_ticks": 0,
+          "selected": 500,
+          "unique_feedback_hz": 29.999994083722097
+        },
+        "hands-right": {
+          "sent": 500,
+          "last_applied": 500,
+          "normal": true,
+          "missed_ticks": 0,
+          "selected": 500,
+          "unique_feedback_hz": 30.000000996677773
+        },
+        "arms-pair": {
+          "sent": 170,
+          "last_applied": 170,
+          "normal": false,
+          "missed_ticks": 5,
+          "selected": 170
+        },
+        "left": {
+          "missing": 0,
+          "over_2ms": 0,
+          "plan_over_1ms": 0
+        },
+        "right": {
+          "missing": 0,
+          "over_2ms": 0,
+          "plan_over_1ms": 0
+        }
+      }
+    },
+    "shoulder": {
+      "replay": [
+        {
+          "file": "cycles-1.bin",
+          "exit": 0,
+          "jerk": 10000,
+          "scale": 1.0,
+          "message": "cycles=57603 applied=3660 max_q=0 max_cmd=0 max_v=0 max_a=0 peak_diff_jerk=9582.62288522"
+        },
+        {
+          "file": "cycles-2.bin",
+          "exit": 0,
+          "jerk": 10000,
+          "scale": 1.0,
+          "message": "cycles=57595 applied=3660 max_q=0 max_cmd=0 max_v=0 max_a=0 peak_diff_jerk=9583.17928162"
+        }
+      ],
+      "metrics": {
+        "hands-left": {
+          "sent": 3050,
+          "last_applied": 3050,
+          "normal": true,
+          "missed_ticks": 0,
+          "selected": 3049,
+          "unique_feedback_hz": 29.999995657947107
+        },
+        "hands-right": {
+          "sent": 3050,
+          "last_applied": 3050,
+          "normal": true,
+          "missed_ticks": 0,
+          "selected": 3049,
+          "unique_feedback_hz": 30.000000343255056
+        },
+        "arms-left": {
+          "sent": 3660,
+          "last_applied": 3660,
+          "normal": true,
+          "missed_ticks": 5,
+          "selected": 3660
+        },
+        "left": {
+          "missing": 0,
+          "over_2ms": 7,
+          "plan_over_1ms": 0
+        },
+        "arms-right": {
+          "sent": 3660,
+          "last_applied": 3660,
+          "normal": true,
+          "missed_ticks": 7,
+          "selected": 3660
+        },
+        "right": {
+          "missing": 0,
+          "over_2ms": 9,
+          "plan_over_1ms": 0
+        }
+      }
+    },
+    "kill": {
+      "hands-left": "DONE sent=500 accepted=500 applied=500 selected=500 ticks=501 missed=0 rejected=0 samples=703 normal=1 reason=finish",
+      "hands-right": "DONE sent=500 accepted=500 applied=500 selected=500 ticks=500 missed=0 rejected=0 samples=703 normal=1 reason=finish",
+      "arms-pair": "invalid or stale state:  receive_age_ns=147337314 source_age_ns=150004611"
+    }
+  }
+}

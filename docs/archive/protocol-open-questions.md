@@ -1,3 +1,5 @@
+> 历史资料，保留旧版设计或验证结果。当前实现、协议与启动方式请看[整机架构](../dual_arm_system_architecture.md)。
+
 # 首版协议待决策项
 
 本文整理接口审阅中的待定事项，是后续讨论清单，不代表已经实现或冻结的协议。原始 v0.1 讨论稿见 [双臂 DDS 接口设计](dual_arm_dds_interface_design.md)。

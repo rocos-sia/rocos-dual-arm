@@ -1,0 +1,23 @@
+# The two profiles are also passed to the corresponding hand nodes.
+left_hand: devices/l20_left.yaml
+right_hand: devices/rh56e2_right.yaml
+# 状态发布和周期安全检查间隔。单点与片段独立唤醒。
+tick_ms: 10
+first_action_ms: 500
+input_timeout_ms: 150
+feedback_timeout_ms: 150
+auxiliary_timeout_ms: 600
+target_ttl_ms: 200
+lease_ms: 750
+device_renew_ms: 250
+start_timeout_ms: 600
+stop_timeout_ms: 3600
+step_min_ms: 10
+step_max_ms: 100
+horizon_ms: 6500
+arm_range_rad: 6.28318530718
+arm_jump_rad: 0.03
+arm_speed_rad_s: 2.0
+initial_speed_rad_s: 0.03
+left_jump: 40
+right_jump: 150

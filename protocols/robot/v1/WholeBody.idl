@@ -1,0 +1,53 @@
+module robot_v1 {
+    enum Operation { ACQUIRE, RENEW, POINT, REPLACE, APPEND, FINISH, ABORT };
+    enum Phase { IDLE, STARTING, READY, RUNNING, DRAINING, STOPPING, STOPPED, FAULT };
+    @final struct RobotAction {
+        unsigned long mask;
+        unsigned long velocity_mask;
+        double q[36];
+        double dq[14];
+    };
+    @final struct Request {
+        Operation op;
+        string<64> instance;
+        string<64> owner;
+        string<64> lease;
+        unsigned long long generation;
+        unsigned long long seq;
+        unsigned long mask;
+        long long deadline_ns;
+        long long sampled_ns;
+        long long start_ns;
+        long long step_ns;
+        sequence<RobotAction,64> actions;
+    };
+    @final struct Response {
+        string<64> lease;
+        unsigned long long generation;
+        unsigned long long seq;
+        unsigned long skipped;
+    };
+    @final struct RobotState {
+        string<64> instance;
+        string<128> reason;
+        Phase phase;
+        unsigned long long generation;
+        unsigned long mask;
+        unsigned long valid_mask;
+        unsigned long stopped_mask;
+        unsigned long normal_mask;
+        unsigned long long accepted;
+        unsigned long long dispatched;
+        unsigned long long source_seq;
+        unsigned long source_row;
+        unsigned long pending;
+        unsigned long long skipped;
+        long long stamp_ns;
+        long long plan_end_ns;
+        long long source_ns[4];
+        unsigned long long applied[4];
+        double actual[36];
+        double reference[36];
+        boolean normal;
+    };
+};

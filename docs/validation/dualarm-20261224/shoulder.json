@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "checks": [
+    "one App exposes two independent 7-axis Robots",
+    "per-arm RCI credentials, startup validation and motion exclusion",
+    "librocos right-arm UDP motion leaves the enabled left arm at its hold position",
+    "librocos sessions move both arms concurrently on separate UDP ports",
+    "right UDP loss faults its RCI session while the left session keeps applying commands",
+    "librocos stop returns to RCI and disable returns to STOPPED"
+  ],
+  "app_binary": "rocos-app/build/dualarm/bin/rocosDualArmMain",
+  "motion_suite": "rci",
+  "coordinate_profile": "shoulder-v1",
+  "master_ids": [
+    5814326,
+    5814327
+  ],
+  "pids": {
+    "app": 2907277,
+    "simulator": 2907274
+  },
+  "concurrent_udp": {
+    "left": {
+      "port": 54669,
+      "joint1_delta_rad": -0.01013,
+      "applied_message_id": 691
+    },
+    "right": {
+      "port": 35482,
+      "joint1_delta_rad": 0.039155,
+      "applied_message_id": 1264
+    },
+    "right_fault_code": -1008
+  },
+  "cleanup_errors": []
+}

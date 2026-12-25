@@ -1,0 +1,5 @@
+@PACKAGE_INIT@
+include(CMakeFindDependencyMacro)
+find_dependency(rocos_comm CONFIG)
+include("${CMAKE_CURRENT_LIST_DIR}/rocos_robotTargets.cmake")
+check_required_components(rocos_robot)

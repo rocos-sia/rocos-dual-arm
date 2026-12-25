@@ -1,0 +1,70 @@
+module device_v1 {
+    enum Operation { ACQUIRE, RENEW, RELEASE, FINISH, ABORT };
+    enum Phase { IDLE, STARTING, READY, RUNNING, STOPPING, STOPPED, FAULT };
+    @final struct Control {
+        Operation op;
+        string<64> owner;
+        string<64> instance;
+        string<64> lease;
+        unsigned long long generation;
+        unsigned long long final_seq;
+        long long deadline_ns;
+    };
+    @final struct Grant {
+        string<64> lease;
+        unsigned long long generation;
+        long long lease_until_ns;
+    };
+    @final struct Target {
+        string<64> instance;
+        string<64> lease;
+        unsigned long long generation;
+        unsigned long long session;
+        unsigned long long seq;
+        long long sampled_ns;
+        long long expires_ns;
+        unsigned long dof;
+        unsigned long velocity_mask;
+        double q[16];
+        double dq[14];
+    };
+    @final struct State {
+        string<64> instance;
+        string<64> resource;
+        string<64> reason;
+        Phase phase;
+        unsigned long dof;
+        unsigned long long generation;
+        unsigned long long session;
+        unsigned long long accepted;
+        unsigned long long accepted_count;
+        unsigned long long attempted;
+        unsigned long written_mask;
+        unsigned long long applied;
+        unsigned long long first_applied;
+        unsigned long long peer_applied;
+        unsigned long long rejected;
+        unsigned long long ticks;
+        unsigned long long missed;
+        long long stamp_ns;
+        long long peer_stamp_ns;
+        long long accepted_ns;
+        long long submitted_ns;
+        boolean valid;
+        boolean normal;
+        double actual[16];
+        double reference[16];
+    };
+    @final struct Inspect {
+        string<64> resource;
+    };
+    @final struct Description {
+        string<64> model;
+        string<64> first_owner;
+        string<64> peer_owner;
+        unsigned long period_us;
+        unsigned long velocity_bits;
+        long long lease_duration_ns;
+        State snapshot;
+    };
+};
